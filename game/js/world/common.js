@@ -11,13 +11,13 @@ export const U = {
   uH: { value: null }, uHF: { value: null }, uN: { value: null }, uNF: { value: null }, uShadow: { value: null },
   uColor: { value: null }, uColorF: { value: null }, uCover: { value: null }, uNoise: { value: null },
   uCloud: { value: new THREE.Vector4(0.35, 1300, 900, 0) }, uCloudOff: { value: new THREE.Vector2() }, uCloudMap: { value: null },
-  uClipY: { value: -1e6 }, uLodY: { value: 0 }, uTreeR: { value: new THREE.Vector2(1100, 4000) }, uRev: { value: 0 },
+  uClipY: { value: -1e6 }, uLodY: { value: 0 }, uLodS: { value: 1 }, uTreeR: { value: new THREE.Vector2(1100, 4000) }, uRev: { value: 0 },
   uPlaneSh: { value: null }, uPlaneMat: { value: new THREE.Matrix4() },
 };
 
 export const GLSL = /* glsl */`
 precision highp float; precision highp sampler3D;
-uniform vec3 uCam, uSun, uSunCol, uSkyUp, uSkyDn; uniform float uTime, uHaze, uNight, uClipY, uLodY, uRev;
+uniform vec3 uCam, uSun, uSunCol, uSkyUp, uSkyDn; uniform float uTime, uHaze, uNight, uClipY, uLodY, uLodS, uRev;
 uniform sampler2D uSky, uH, uHF, uN, uNF, uShadow, uColor, uColorF, uCover, uNoise, uCloudMap, uPlaneSh;
 uniform vec4 uCloud; uniform vec2 uCloudOff, uTreeR; uniform mat4 uPlaneMat;
 #define PI 3.14159265

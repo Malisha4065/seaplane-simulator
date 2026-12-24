@@ -18,8 +18,8 @@ import { Sound } from './plane/audio.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => v < a ? a : v > b ? b : v, KT = 1.94384, FT = 3.28084, D2R = Math.PI / 180;
 const QUAL = {
   low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: 1700, city: .55, waveTex: 128, waterSeg: 128, scale: .75 },
-  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 28, cloudScale: .25, tree1: 750, tree2: 2800, city: .8, waveTex: 256, waterSeg: 160, scale: 1 },
-  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.1, waveTex: 256, waterSeg: 224, scale: 1 },
+  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 28, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, waveTex: 256, waterSeg: 160, scale: 1 },
+  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, waveTex: 256, waterSeg: 224, scale: 1 },
 };
 const store = (() => { try { return JSON.parse(localStorage.getItem('seaplane') || '{}'); } catch { return {}; } })(), save = () => { try { localStorage.setItem('seaplane', JSON.stringify(set)); } catch { /* private mode */ } };
 const set = { time: 17.6, cloud: .34, wind: 6, dir: 290, haze: 1, assist: 1, q: '', vol: .8, start: 'harbour', air: false, ...store };
@@ -110,7 +110,7 @@ class Game {
   }
   tick(t) {
     requestAnimationFrame(t => this.tick(t)); const raw = t - this.t0; this.t0 = t; if (raw <= 0) return; const dt = Math.min(raw / 1000, .1); this.frame(dt);
-    if (raw < 1000) { this.ft += (raw - this.ft) * .04; this.at = (this.at || 0) + dt; if (this.at > 1.5) { this.at = 0; const s = this.pipe, w = this.ft > 27 ? -.06 : this.ft < 17.6 ? .04 : 0; const n = clamp(+(s.scale + w).toFixed(2), .5, Math.max(this.q.scale, 1)); if (n !== s.scale) { s.scale = n; } } } if (!$('fps').hidden) $('fps').textContent = `${Math.round(1000 / this.ft)} fps, ${Math.round(this.pipe.scale * 100)}% resolution, ${(this.r.info.render.triangles / 1e6).toFixed(2)}M triangles`;
+    if (raw < 1000) { this.ft += (raw - this.ft) * .04; this.at = (this.at || 0) + dt; if (this.at > 1.5) { this.at = 0; this.rise = (this.rise || 0) - 1.5; const s = this.pipe, w = this.ft > 27 ? -.06 : this.ft > 18.4 ? -.04 : this.ft < 17.6 && this.rise <= 0 ? .04 : 0; if (w < 0) this.rise = 20; /* hold 60 a second, and wait before trying a sharper picture again */ const n = clamp(+(s.scale + w).toFixed(2), .5, Math.max(this.q.scale, 1)); if (n !== s.scale) { s.scale = n; } } } if (!$('fps').hidden) $('fps').textContent = `${Math.round(1000 / this.ft)} fps, ${Math.round(this.pipe.scale * 100)}% resolution, ${(this.r.info.render.triangles / 1e6).toFixed(2)}M triangles`;
   }
   hud(dt) {
     const p = this.plane, c = p.ctl; this.ht = (this.ht || 0) + dt; this.coach(dt); if (this.ht < .08) return; this.ht = 0; const T = (i, v) => { const e = $(i); if (e.textContent !== v) e.textContent = v; }; T('h-ias', '' + Math.round(p.ias * KT)); T('h-alt', (Math.round(Math.max(0, p.pos[1] - 2.1) * FT / 10) * 10).toLocaleString('en')); T('h-vs', (Math.round(p.vs * FT * 6) * 10).toLocaleString('en')); T('h-hdg', String(Math.round(p.heading / D2R) % 360).padStart(3, '0')); $('h-thr').style.width = c.throttle * 100 + '%'; $('h-flap').style.width = p.flapPos * 100 + '%'; $('h-trim').style.left = 50 + c.trim * 50 + '%';
