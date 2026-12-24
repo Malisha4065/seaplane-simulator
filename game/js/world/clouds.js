@@ -50,14 +50,14 @@ void main(){ o_=vec4(0.,0.,0.,1.); o1=vec4(20.); if(uCloud.x<.01)return; vec2 uv
     this.am = fsMat(`layout(location=1) out vec4 o1;uniform sampler2D cur,curD,his;uniform mat4 uInv,uPrev;uniform vec3 uMove;uniform vec2 uPx,uHx,uJit;uniform float uKeep;${CATMULL}
 void main(){ vec2 p=vUv/uPx-uJit,i=floor(p),d=p-i-.5; vec4 a=vec4(0.),m=vec4(0.),s=vec4(0.),g=vec4(0.);float w=0.,wg=0.;
  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y);vec4 c=textureLod(cur,(i+.5+o)*uPx,0.);float k=exp(-dot(o-d,o-d)*2.6);a+=c*k;w+=k;k=exp(-dot(o-d,o-d)*.7);g+=c*k;wg+=k;m+=c;s+=c*c;} a/=w;m/=9.;s=sqrt(max(s/9.-m*m,0.));
- float z=textureLod(curD,(i+.5)*uPx,0.).r; o1=vec4(z); vec4 f=uInv*vec4(vUv*2.-1.,uRev>.5?1e-4:.99,1.); vec4 q=uPrev*vec4(normalize(f.xyz/f.w)*z*1000.+uMove,1.); vec2 h=q.xy/q.w*.5+.5;
+ float z=textureLod(curD,(i+.5)*uPx,0.).r,e=uRev>.5?1e-4:.99; vec4 f=uInv*vec4(vUv*2.-1.,e,1.),g0=uInv*vec4(0.,0.,e,1.); vec3 r=normalize(f.xyz/f.w); o1=vec4(z*dot(r,normalize(g0.xyz/g0.w))); vec4 q=uPrev*vec4(r*z*1000.+uMove,1.); vec2 h=q.xy/q.w*.5+.5;
  if(uKeep<.5||q.w<=0.||any(lessThan(h,vec2(0.)))||any(greaterThan(h,vec2(1.)))){o_=g/wg;return;} // just came into view: start from a smooth guess
  vec4 b=clamp(crisp(his,h,uHx),m-s*1.4,m+s*1.4); o_=mix(b,mix(a,textureLod(cur,(i+.5)*uPx,0.),.35),mix(.025,.13,exp(-dot(d,d)*9.))); }`,
       { cur: { value: null }, curD: { value: null }, his: { value: null }, uInv: { value: new THREE.Matrix4() }, uPrev: { value: new THREE.Matrix4() }, uMove: { value: new THREE.Vector3() }, uPx: { value: new THREE.Vector2() }, uHx: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector2() }, uKeep: { value: 0 } });
-    const near = { count: 2 }; this.t = rt(4, 4, near); this.h = [rt(4, 4, near), rt(4, 4, near)]; for (const t of [this.t, ...this.h]) { const d = t.textures[1]; d.minFilter = d.magFilter = THREE.NearestFilter; d.format = THREE.RedFormat; }
+    const near = { count: 2 }; this.t = rt(4, 4, near); this.h = [rt(4, 4, near), rt(4, 4, near)]; for (const t of [this.t, ...this.h]) t.textures[1].format = THREE.RedFormat;
     this.n = 0; this.last = null; this.vp = new THREE.Matrix4(); this.cam = new THREE.Vector3(); this.off = new THREE.Vector2();
   }
-  // returns a target holding colour and transmittance [0] and distance in km [1]
+  // returns a target holding colour and transmittance [0] and depth in km [1]
   render(r, w, h, depth, cam) {
     const s = this.q.cloudScale, W = Math.max(4, w * s | 0), H = Math.max(4, h * s | 0), u = this.m.uniforms, a = this.am.uniforms, e = cam.projectionMatrix.elements, C = U.uCam.value, O = U.uCloudOff.value;
     if (this.t.width !== W || this.t.height !== H) { this.t.setSize(W, H); for (const t of this.h) t.setSize(W * 2, H * 2); this.last = null; }
