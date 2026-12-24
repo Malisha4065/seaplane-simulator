@@ -5,6 +5,10 @@ Howe Sound in British Columbia, about 65 km across, built from real elevation, s
 
 ![Flying north up Howe Sound under broken cloud](docs/screenshots/howe-sound.jpg)
 
+| Coal Harbour marinas | Over the city streets |
+| --- | --- |
+| ![Docks in Coal Harbour with downtown Vancouver behind](docs/screenshots/marina.jpg) | ![Streets, yards and houses in east Vancouver](docs/screenshots/city-streets.jpg) |
+
 | Vancouver at sunset | Above the clouds | In the cockpit |
 | --- | --- | --- |
 | ![Stanley Park and downtown Vancouver at sunset](docs/screenshots/sunset-harbour.jpg) | ![Cloud tops over Bowen Island](docs/screenshots/above-the-clouds.jpg) | ![Instrument panel and view over Howe Sound](docs/screenshots/cockpit.jpg) |
