@@ -3,6 +3,12 @@
 A seaplane flight simulator that runs in a desktop browser. The first location is Vancouver Harbour and
 Howe Sound in British Columbia, about 65 km across, built from real elevation, satellite and building data.
 
+![Flying north up Howe Sound under broken cloud](docs/screenshots/howe-sound.jpg)
+
+| Vancouver at sunset | Above the clouds | In the cockpit |
+| --- | --- | --- |
+| ![Stanley Park and downtown Vancouver at sunset](docs/screenshots/sunset-harbour.jpg) | ![Cloud tops over Bowen Island](docs/screenshots/above-the-clouds.jpg) | ![Instrument panel and view over Howe Sound](docs/screenshots/cockpit.jpg) |
+
 ## Play
 
 You need [Node.js](https://nodejs.org) 18 or newer and a browser with WebGL 2. There is nothing to install or build.

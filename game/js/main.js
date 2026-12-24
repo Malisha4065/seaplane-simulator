@@ -18,7 +18,7 @@ import { Sound } from './plane/audio.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => v < a ? a : v > b ? b : v, KT = 1.94384, FT = 3.28084, D2R = Math.PI / 180;
 const QUAL = {
   low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: 1700, city: .55, waveTex: 128, waterSeg: 128, scale: .75 },
-  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 28, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, waveTex: 256, waterSeg: 160, scale: 1 },
+  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, waveTex: 256, waterSeg: 160, scale: 1 },
   high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, waveTex: 256, waterSeg: 224, scale: 1 },
 };
 const store = (() => { try { return JSON.parse(localStorage.getItem('seaplane') || '{}'); } catch { return {}; } })(), save = () => { try { localStorage.setItem('seaplane', JSON.stringify(set)); } catch { /* private mode */ } };
