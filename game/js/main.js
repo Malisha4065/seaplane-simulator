@@ -15,6 +15,7 @@ import { Seaplane } from './sim/physics.js';
 import { WaveField } from './sim/waves.js';
 import { PlaneModel } from './plane/model.js';
 import { Sound } from './plane/audio.js';
+import { VERSION, DATE } from './version.js';
 
 const $ = i => document.getElementById(i), clamp = (v, a, b) => v < a ? a : v > b ? b : v, KT = 1.94384, FT = 3.28084, D2R = Math.PI / 180;
 const QUAL = {
@@ -22,6 +23,7 @@ const QUAL = {
   medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, streets: 2048, waveTex: 256, waterSeg: 160, scale: 1 },
   high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, streets: 2048, waveTex: 256, waterSeg: 224, scale: 1 },
 };
+for (const e of document.querySelectorAll('.ver')) e.textContent = `Version ${VERSION} · ${DATE}`;
 const store = (() => { try { return JSON.parse(localStorage.getItem('seaplane') || '{}'); } catch { return {}; } })(), save = () => { try { localStorage.setItem('seaplane', JSON.stringify(set)); } catch { /* private mode */ } };
 const set = { time: 17.6, cloud: .34, wind: 6, dir: 290, haze: 1, assist: 1, q: '', vol: .8, start: 'harbour', air: false, ...store };
 const url = new URLSearchParams(location.search); // ?q= quality, used by automated checks

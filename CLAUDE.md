@@ -12,6 +12,12 @@
   create it, set it to In Progress, and start the work. Commit it with the
   issue ID as described below. Documentation and tooling changes (this file,
   skills) don't need an issue.
+- **Raise the version with every game change.** The loading screen and menu
+  show the version in `game/js/version.js`. In every commit that changes
+  anything in `game/`, add one to `VERSION` and set `DATE` to that day. Read
+  the number from the latest `main` just before committing, because another
+  thread may have raised it. Tell the user the new number, so they can check
+  it against the one on screen.
 - **Brainstorm Discussions items with the user first.** Before starting any
   sub-issue of the Discussions epic (SEA-3), at any depth, ask the user for a
   brainstorming session: talk through the goals, options and open questions
