@@ -15,14 +15,15 @@ import { Seaplane } from './sim/physics.js';
 import { WaveField } from './sim/waves.js';
 import { PlaneModel } from './plane/model.js';
 import { Sound } from './plane/audio.js';
+import { adapt, ranged, FAR0 } from './adapt.js';
 import { VERSION, DATE } from './version.js';
 import { Mission, clock, toGo, better } from './missions.js';
 
 const $ = i => document.getElementById(i), clamp = (v, a, b) => v < a ? a : v > b ? b : v, KT = 1.94384, FT = 3.28084, D2R = Math.PI / 180;
 const QUAL = {
-  low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: 1700, city: .55, streets: 1024, waveTex: 128, waterSeg: 128, scale: .75 },
-  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, streets: 2048, waveTex: 256, waterSeg: 160, scale: 1 },
-  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, streets: 2048, waveTex: 256, waterSeg: 224, scale: 1 },
+  low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: [2000, 3400, 5600], city: .55, streets: 1024, waveTex: 128, waterSeg: 128, scale: .75 },
+  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: [3600, 5800, 9000], city: .9, streets: 2048, waveTex: 256, waterSeg: 160, scale: 1 },
+  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: [5600, 8400, 12000], city: 1.3, streets: 2048, waveTex: 256, waterSeg: 224, scale: 1 },
 };
 for (const e of document.querySelectorAll('.ver')) e.textContent = `Version ${VERSION} · ${DATE}`;
 const store = (() => { try { return JSON.parse(localStorage.getItem('seaplane') || '{}'); } catch { return {}; } })(), save = () => { try { localStorage.setItem('seaplane', JSON.stringify(set)); } catch { /* private mode */ } };
@@ -35,7 +36,7 @@ class Game {
   async init() {
     const p = this.pipe = new Pipeline($('view')), r = this.r = p.r; if (!r.capabilities.isWebGL2 || !r.extensions.has('EXT_color_buffer_float')) throw new Error('This browser or graphics driver does not support the WebGL 2 features the simulator needs.'); r.extensions.get('OES_texture_float_linear');
     if (!set.q) { const x = r.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), n = e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; set.q = /RTX|GTX 1[0-9]|RX [5-9]|Arc|Apple M/i.test(n) ? 'high' : /HD Graphics|swiftshader|llvmpipe/i.test(n) ? 'low' : 'medium'; } if (url.get('q')) set.q = url.get('q');
-    const q = this.q = QUAL[set.q] || QUAL.medium; p.quality(q); p.scale = q.scale; this.scene = new THREE.Scene(); this.cam = new THREE.Vector3();
+    const q = this.q = QUAL[set.q] || QUAL.medium; p.quality(q); p.scale = q.scale; this.far = this.farT = FAR0; this.rise = 0; this.scene = new THREE.Scene(); this.cam = new THREE.Vector3();
     this.loc = await new Location(def).load(r, q, f => { $('bar').style.width = f * 100 + '%'; }); $('loadmsg').textContent = 'Building the scene'; await new Promise(f => setTimeout(f, 30));
     this.atmo = new Atmosphere(r); this.waves = new WaveField(); this.terrain = new Terrain(this.loc); this.water = new Water(r, this.loc, q); this.forest = new Forest(r, q); this.city = new City(this.loc, q); this.streets = new Streets(r, this.loc.streets, this.loc, q); this.loc.streets = null; this.city.group.add(this.streets.mesh); this.clouds = new Clouds(q); this.model = new PlaneModel(); this.spray = new Spray(); this.sound = new Sound();
     this.objs = new Objects(def, this.loc, () => { const g = this.model.ext.clone(true); g.traverse(o => { if (o.material?.isShaderMaterial) o.visible = false; }); return g; });
@@ -109,16 +110,18 @@ class Game {
     const c = this.cam, m = this.model.group; m.quaternion.set(...p.q); m.position.set(p.pos[0] - c.x, p.pos[1] - c.y, p.pos[2] - c.z); for (const i of this.objs.items) { const x = i.x - c.x, z = i.z - c.z, d = x * x + z * z; i.o.position.set(x, i.y - c.y - d / 14650000, z); i.o.visible = d < 14000 ** 2; }
     this.sun.visible = true; this.sun.intensity = Math.PI * (this.sunVis ?? 1); this.sun.target.position.copy(m.position); this.sun.position.copy(m.position).addScaledVector(U.uSun.value, 30); this.planeShadow(p);
     // reflection level: the lake or sea under the camera
-    const lv = this.loc.water(c.x, c.z) ?? this.loc.water(p.pos[0], p.pos[2]) ?? 0; this.streets.update(c); this.pipe.frame({ scene: this.scene, water: this.water, terrain: this.terrain, forest: this.forest, city: this.city, clouds: this.clouds, atmo: this.atmo, loc: this.loc, camPos: c, reflLevel: lv, shift: (x, y, z) => { for (const o of [m, this.spray.mesh, this.sun, this.sun.target, ...this.objs.items.map(i => i.o)]) { o.position.x += x; o.position.y += y; o.position.z += z; } } });
+    const lv = this.loc.water(c.x, c.z) ?? this.loc.water(p.pos[0], p.pos[2]) ?? 0; this.streets.update(c); this.reach(dt); this.pipe.frame({ scene: this.scene, water: this.water, terrain: this.terrain, forest: this.forest, city: this.city, clouds: this.clouds, atmo: this.atmo, loc: this.loc, camPos: c, reflLevel: lv, shift: (x, y, z) => { for (const o of [m, this.spray.mesh, this.sun, this.sun.target, ...this.objs.items.map(i => i.o)]) { o.position.x += x; o.position.y += y; o.position.z += z; } } });
     this.sound.update(p, this.state === 'fly' && this.view === 'cockpit', !run, this.muted, 10); if (this.state === 'fly') { const k = this.view === 'cockpit' || this.clean; if ($('strip').hidden !== k) $('strip').hidden = $('mini').hidden = k; this.hud(dt); this.guide(); }
   }
+  // Ease the drawing range towards what the computer can manage. Growing is slow, so nothing is seen to arrive.
+  reach(dt) { this.far += clamp(this.farT - this.far, -.08 * dt, .02 * dt); this.forest.range(this.q.tree1, ranged(this.q.tree2, this.far)); this.city.range(ranged([.75, .9, 1.6], this.far)); }
   planeShadow(p) {
     const M = U.uPlaneMat.value, s = U.uSun.value, g = this.model.group, C = this.shC; if (p.agl > 500) { M.set(1, 0, 0, 1e6, 0, 1, 0, 1e6, 0, 0, 1, 0, 0, 0, 0, 1); return; } const o = g.position; C.position.copy(o).addScaledVector(s, 30); C.up.set(0, Math.abs(s.y) > .99 ? 0 : 1, Math.abs(s.y) > .99 ? 1 : 0); C.lookAt(o); C.updateMatrixWorld(); const e = C.matrixWorld.elements, X = [e[0], e[1], e[2]], Y = [e[4], e[5], e[6]], dt = v => v[0] * o.x + v[1] * o.y + v[2] * o.z; M.set(X[0] / 9, X[1] / 9, X[2] / 9, -dt(X) / 9, Y[0] / 9, Y[1] / 9, Y[2] / 9, -dt(Y) / 9, -s.x / 120, -s.y / 120, -s.z / 120, (s.x * o.x + s.y * o.y + s.z * o.z) / 120 - .012, 0, 0, 0, 1);
     const r = this.r, S = this.scene, ov = S.overrideMaterial, au = r.shadowMap.autoUpdate, en = S.environment; S.overrideMaterial = this.shM; r.shadowMap.autoUpdate = false; S.environment = null; r.setRenderTarget(this.shT); r.setClearColor(0, 0); r.clear(true, false, false); r.render(S, C); S.overrideMaterial = ov; S.environment = en; r.shadowMap.autoUpdate = au; r.setRenderTarget(null);
   }
   tick(t) {
     requestAnimationFrame(t => this.tick(t)); const raw = t - this.t0; this.t0 = t; if (raw <= 0) return; const dt = Math.min(raw / 1000, .1); this.frame(dt);
-    if (raw < 1000) { this.ft += (raw - this.ft) * .04; this.at = (this.at || 0) + dt; if (this.at > 1.5) { this.at = 0; this.rise = (this.rise || 0) - 1.5; const s = this.pipe, w = this.ft > 27 ? -.06 : this.ft > 18.4 ? -.04 : this.ft < 17.6 && this.rise <= 0 ? .04 : 0; if (w < 0) this.rise = 20; /* hold 60 a second, and wait before trying a sharper picture again */ const n = clamp(+(s.scale + w).toFixed(2), .5, Math.max(this.q.scale, 1)); if (n !== s.scale) { s.scale = n; } } } if (!$('fps').hidden) $('fps').textContent = `${Math.round(1000 / this.ft)} fps, ${Math.round(this.pipe.scale * 100)}% resolution, ${(this.r.info.render.triangles / 1e6).toFixed(2)}M triangles`;
+    if (raw < 1000) { this.ft += (raw - this.ft) * .04; this.at = (this.at || 0) + dt; if (this.at > 1.5) { this.at = 0; const a = adapt({ scale: this.pipe.scale, far: this.farT, rise: this.rise }, this.ft, 1.5, Math.max(this.q.scale, 1)); this.pipe.scale = a.scale; this.farT = a.far; this.rise = a.rise; } } if (!$('fps').hidden) $('fps').textContent = `${Math.round(1000 / this.ft)} fps, ${Math.round(this.pipe.scale * 100)}% resolution, trees to ${(U.uTreeR.value.y / 1000).toFixed(1)} km, ${(this.r.info.render.triangles / 1e6).toFixed(2)}M triangles`;
   }
   hud(dt) {
     const p = this.plane, c = p.ctl; this.ht = (this.ht || 0) + dt; this.coach(dt); if (this.ht < .08) return; this.ht = 0; const T = (i, v) => { const e = $(i); if (e.textContent !== v) e.textContent = v; }; T('h-ias', '' + Math.round(p.ias * KT)); T('h-alt', (Math.round(Math.max(0, p.pos[1] - 2.1) * FT / 10) * 10).toLocaleString('en')); T('h-vs', (Math.round(p.vs * FT * 6) * 10).toLocaleString('en')); T('h-hdg', String(Math.round(p.heading / D2R) % 360).padStart(3, '0')); $('h-thr').style.width = c.throttle * 100 + '%'; $('h-flap').style.width = p.flapPos * 100 + '%'; $('h-trim').style.left = 50 + c.trim * 50 + '%';
