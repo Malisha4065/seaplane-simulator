@@ -31,7 +31,7 @@ export class Atmosphere {
     this.dome = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)),
       mat({ depthWrite: false, uniforms: { uInv: { value: new THREE.Matrix4() }, uVeil: { value: null }, uVeilPx: { value: new THREE.Vector2() } }, vertexShader: 'uniform mat4 uInv;out vec3 d;void main(){d=(uInv*vec4(position.xy,uRev>.5?1e-4:.99,1.)).xyz;gl_Position=vec4(position.xy,uRev>.5?0.:1.,1.);}',
         fragmentShader: `in vec3 d; uniform sampler2D uVeil; uniform vec2 uVeilPx; void main(){vec3 v=normalize(d);vec3 c=sky(v);
- float mu=dot(v,uSun); float disk=smoothstep(.999962,.999975,mu); if(disk>0.&&uVeilPx.x>0.){float k=textureLod(uVeil,gl_FragCoord.xy*uVeilPx,0.).a;disk*=k*k;} c+=uSunCol*disk*900.*step(-.01,v.y);
+ float mu=dot(v,uSun); float disk=uVeilPx.x<0.?0.:smoothstep(.999962,.999975,mu); if(disk>0.&&uVeilPx.x>0.){float k=textureLod(uVeil,gl_FragCoord.xy*uVeilPx,0.).a;disk*=k*k;} c+=uSunCol*disk*900.*step(-.01,v.y);
  if(uNight>.01&&v.y>0.){vec3 q=floor(v*260.);vec3 f=fract(v*260.)-.5;float h=hash(q.xy+q.z*37.);if(h>.9965)c+=vec3(.05,.052,.06)*uNight*smoothstep(.35,.05,length(f))*(h-.9965)*400.*smoothstep(0.,.25,v.y);}
  o_=vec4(min(c,vec3(3000.)),1.);}` }));
     this.dome.frustumCulled = false; this.dome.renderOrder = 50;

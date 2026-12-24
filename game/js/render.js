@@ -39,7 +39,7 @@ void main(){vec3 m=textureLod(t,vUv,0.).rgb;float a=L(textureLod(t,vUv+vec2(-1.,
   // g: { scene, water, terrain, forest, city, clouds, atmo, reflLevel, hideInRefl[] , camPos }
   frame(g) {
     const r = this.r, cam = this.camera; r.info.reset(); this.size(); cam.position.set(0, 0, 0); cam.updateMatrixWorld(); if (this.rev && !cam.reversedDepth) { cam._reversedDepth = true; cam.updateProjectionMatrix(); }
-    const cp = U.uCam.value.copy(g.camPos), wu = g.water.u, L = g.reflLevel, above = cp.y - L; g.water.group.visible = false; wu.uReflOn.value = 0; const du = g.atmo.dome.material.uniforms, dome = du.uInv.value; du.uVeilPx.value.set(0, 0);
+    const cp = U.uCam.value.copy(g.camPos), wu = g.water.u, L = g.reflLevel, above = cp.y - L; g.water.group.visible = false; wu.uReflOn.value = 0; const du = g.atmo.dome.material.uniforms, dome = du.uInv.value; du.uVeilPx.value.set(-1, 0); // no sun disc in the mirrored view: the water shader draws its own glitter
     if (this.t_refl && above > .1 && above < 2600) { // mirrored view of the world above the water plane
       const v = this.vcam; v.copy(cam, false); v._reversedDepth = cam.reversedDepth; this.fwd.set(0, 0, -1).applyQuaternion(cam.quaternion); this.up.set(0, 1, 0).applyQuaternion(cam.quaternion); this.fwd.y *= -1; this.up.y *= -1; v.up.copy(this.up); v.position.set(0, 0, 0); v.lookAt(this.fwd); v.updateMatrixWorld(); v.projectionMatrix.copy(cam.projectionMatrix); v.projectionMatrix.elements[0] /= 1.3; v.projectionMatrix.elements[5] /= 1.3; v.projectionMatrixInverse.copy(v.projectionMatrix).invert(); /* wider than the view, so ripples near the edge still find a reflection */
       const y = cp.y; g.shift(0, 2 * above, 0); cp.y = 2 * L - y; U.uClipY.value = L - .4; const ly = U.uLodY.value; U.uLodY.value = Math.max(0, y - 500); g.terrain.update(v, cp, 0, true); g.forest.group.visible = false; g.city.group.visible = this.q.reflCity; if (this.q.reflCity) g.city.update(v, cp, true); dome.copy(v.matrixWorld).multiply(v.projectionMatrixInverse);
@@ -47,7 +47,7 @@ void main(){vec3 m=textureLod(t,vUv,0.).rgb;float a=L(textureLod(t,vUv+vec2(-1.,
       wu.uReflM.value.multiplyMatrices(v.projectionMatrix, v.matrixWorldInverse); wu.uRefl.value = this.t_refl.texture; wu.uReflOn.value = 1; wu.uReflY.value = L;
     }
     g.terrain.update(cam, cp); g.forest.group.visible = g.city.group.visible = true; g.forest.update(cam, cp, g.loc); g.city.update(cam, cp); g.water.group.visible = true; dome.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);
-    const veil = U.uCloud.value.x > .01 && g.clouds.last; if (veil) { du.uVeil.value = veil.textures[0]; du.uVeilPx.value.set(1 / this.w, 1 / this.h); } // last frame's clouds hide the sun, glow included
+    const veil = U.uCloud.value.x > .01 && g.clouds.last; du.uVeilPx.value.set(0, 0); if (veil) { du.uVeil.value = veil.textures[0]; du.uVeilPx.value.set(1 / this.w, 1 / this.h); } // last frame's clouds hide the sun, glow included
     this.clear(r, this.t_main); r.render(g.scene, cam);
     const D = this.t_main.depthTexture, e = cam.projectionMatrix.elements, con = U.uCloud.value.x > .01 && this.q.cloudSteps > 0; let ct = null; if (con) ct = g.clouds.render(r, this.w, this.h, D, cam);
     // bloom chain

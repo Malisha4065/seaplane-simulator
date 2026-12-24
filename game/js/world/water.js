@@ -58,7 +58,12 @@ void main(){
  vR=bend(rel); gl_Position=projectionMatrix*viewMatrix*vec4(vR,1.); }`;
 const WF = COMMON + /* glsl */`
 in vec3 vR; in vec3 vW; in float vA; in float vH;
-vec3 moments(sampler2D t,vec2 p,float L){return texture(t,p/L).xyz;}
+// Mean slope and variance. k blends in a second copy, turned and stretched, so the tile stops repeating in view.
+vec3 waves(sampler2D t,vec2 p,float L,float k,vec2 r){
+ vec3 a=texture(t,p/L).xyz, b=texture(t,vec2(r.x*p.x-r.y*p.y,r.y*p.x+r.x*p.y)/L+.37).xyz; a.z-=dot(a.xy,a.xy); b.z-=dot(b.xy,b.xy);
+ vec2 q=vec2(r.x*b.x+r.y*b.y,r.x*b.y-r.y*b.x)/length(r); q=a.xy*sqrt(1.-k)+q*sqrt(k);
+ float f=1.-smoothstep(.015,.07,sqrt(length(dFdx(p))*length(dFdy(p)))/L); // a tile only a few dozen pixels wide shows as a lattice: turn it into roughness
+ return vec3(q*f,max(0.,mix(a.z,b.z,k))+dot(q,q)*(1.-f*f));}
 void main(){
  vec2 w=vW.xz; float D=length(vR); vec3 V=-vR/D;
  float bed=heightAt(w), depth=vW.y-bed;
@@ -67,16 +72,17 @@ void main(){
 #endif
  // wind patches: cat's paws and slicks
  vec4 nz=texture(uNoise,w/2600.+uWT*.0006), nq=texture(uNoise,w/640.-uWT*.0012); float gust=.45+.75*smoothstep(.25,.75,nz.r*.6+nq.r*.4);
- vec3 a=moments(w0,w,${TILES[0]}.), b=moments(w1,w,${TILES[1]}.), c=moments(w2,w,${TILES[2]});
+ float mx=.3+.4*smoothstep(.3,.7,texture(uNoise,w/410.).g); // the first two sets must match the floats' own waves close by
+ vec3 a=waves(w0,w,${TILES[0]}.,mx*smoothstep(40.,200.,D),vec2(.79,.21)), b=waves(w1,w,${TILES[1]}.,mx*smoothstep(20.,90.,D),vec2(.85,-.27)), c=waves(w2,w,${TILES[2]},mx,vec2(.71,.33));
  float A=vA, G=mix(gust,1.,sat(uWind/11.)); vec2 s=a.xy*A+(b.xy*A+c.xy)*G;
- float var=max(0.,a.z-dot(a.xy,a.xy))*A*A+(max(0.,b.z-dot(b.xy,b.xy))*A*A+max(0.,c.z-dot(c.xy,c.xy)))*G*G;
+ float var=a.z*A*A+(b.z*A*A+c.z)*G*G;
  var+=(.0006+.0011*uWind)*G*.55;                         // capillary ripples too small to draw
  vec2 fo=(w-uFoamC); vec4 wk=vec4(0.); if(max(abs(fo.x),abs(fo.y))<186.){wk=texture(uFoam,w/384.);float e=.5;vec2 gr=vec2(texture(uFoam,(w+vec2(e,0.))/384.).g-texture(uFoam,(w-vec2(e,0.))/384.).g,texture(uFoam,(w+vec2(0.,e))/384.).g-texture(uFoam,(w-vec2(0.,e))/384.).g);s-=gr*.45;}
  vec3 N=normalize(vec3(-s.x,1.,-s.y)); float nv=dot(N,V); if(nv<.02)N=normalize(N+V*(.02-nv)); nv=max(dot(N,V),.02);
  float sg=sqrt(var); float F=.02+.98*pow(sat(1.-nv),5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
  // reflected environment
  vec3 R=reflect(-V,N); R.y=abs(R.y); R=normalize(R+vec3(0.,sg*.45,0.)); vec3 env=sky(R);
- if(uReflOn>.5&&abs(vW.y-vH-uReflY)<.6){ vec4 p=uReflM*vec4(vec3(vR.x,uCam.y-uReflY,vR.z)+R*(D*.35+250.),1.); vec2 q=p.xy/p.w; float e=max(abs(q.x),abs(q.y)); if(p.w>0.&&e<1.35){vec3 m=textureLod(uRefl,clamp(q,-.995,.995)*.5+.5,clamp(sg*26.-.6,0.,5.)).rgb;env=mix(m,env,smoothstep(1.,1.35,e));} }
+ if(uReflOn>.5&&abs(vW.y-vH-uReflY)<.6){ vec4 p=uReflM*vec4(vec3(vR.x,uCam.y-uReflY,vR.z)+R*min(D*.35+250.,D*1.2+15.),1.); vec2 q=p.xy/p.w; vec2 fw=fwidth(q)*.5*vec2(textureSize(uRefl,0)); float e=max(abs(q.x),abs(q.y)); if(p.w>0.&&e<1.35){vec3 m=textureLod(uRefl,clamp(q,-.995,.995)*.5+.5,clamp(max(sg*26.-.6,log2(max(max(fw.x,fw.y),1e-3))+.5),0.,5.)).rgb;env=mix(m,env,smoothstep(1.,1.35,e));} }
  float vis=cloudShadow(vW)*mix(1.,texture(uShadow,w/INNER+.5).r,innerW(w)); float ps=mix(1.,planeShadow(vR),.5);
  // sun glitter
  vec3 H=normalize(uSun+V); float hz=max(dot(H,N),1e-3), t2=(1./(hz*hz)-1.), al=max(var,.00045); float DD=exp(-t2/(2.*al))/(2.*PI*al*pow(hz,4.));
