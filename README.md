@@ -40,8 +40,9 @@ until the nose rises. Ease off as the floats start to skim, then lift off at abo
 
 **Land:** use the same flap, fly the approach at about 65 knots, and raise the nose gently just above the water.
 
-**Missions:** pick Missions in the menu for a delivery with a target time and up to three stars. The panel at the top left
-gives the distance and the heading to steer. To unload, come alongside the dock below 6 knots.
+**Missions:** pick Missions in the menu for one of six deliveries, each with a target time and up to three stars. They range from
+a short hop to Bowen Island to a mountain lake half an hour away. The panel at the top left gives the distance and the heading
+to steer. To unload, come alongside the dock below 6 knots.
 
 ## Develop
 

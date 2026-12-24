@@ -15,13 +15,14 @@ export class Mission {
   constructor(def, docks) {
     this.def = def; this.from = docks.find(d => d.id === def.from); this.to = docks.find(d => d.id === def.to);
     this.stage = 'load'; this.loaded = 0; this.time = 0; this.care = 100; this.worst = 0; this.landed = false; this.flown = false; this.result = null;
+    this.frail = def.fragile || 1; this.smooth = SMOOTH / Math.sqrt(this.frail); // fragile cargo needs a softer landing
   }
   // how to put the aircraft at the start: tied up, engine off, empty
   get spot() { const d = this.from, b = berth(d, d.x + d.sides[0] * 5 * cos(d.h), d.z + d.sides[0] * 5 * sin(d.h), d.h); return { x: b.x, z: b.z, heading: b.h, engine: false, moor: b }; }
   range(p) { return hypot(this.to.x - p.pos[0], this.to.z - p.pos[2]); }
   bearing(p) { return (Math.atan2(this.to.x - p.pos[0], -(this.to.z - p.pos[2])) + 2 * PI) % (2 * PI); }
-  hurt(v) { this.care = max(0, this.care - v); }
-  touch(vs) { const v = max(0, -vs); this.worst = max(this.worst, v); this.landed = true; if (v > 1.8) this.hurt((v - 1.8) * 14); }
+  hurt(v) { this.care = max(0, this.care - v * this.frail); }
+  touch(vs) { const v = max(0, -vs); this.worst = max(this.worst, v); this.landed = true; const free = 1.8 / Math.sqrt(this.frail); if (v > free) this.hurt((v - free) * 14); }
   update(dt, p) { // returns the name of the stage when it changes
     const was = this.stage, d = this.def;
     if (was === 'load') { this.loaded = min(1, this.loaded + dt / LOAD_TIME); p.payload = d.kg * this.loaded; if (this.loaded === 1) this.stage = 'start'; }
@@ -37,7 +38,7 @@ export class Mission {
   score() {
     const t = Math.round(this.time), marks = [
       { name: 'On time', ok: t <= this.def.par, text: `${clock(t)}, target ${clock(this.def.par)}` },
-      { name: 'Smooth landing', ok: this.worst <= SMOOTH, text: `${Math.round(this.worst * 196.85 / 10) * 10} ft/min, target ${Math.round(SMOOTH * 196.85 / 10) * 10} or less` },
+      { name: 'Smooth landing', ok: this.worst <= this.smooth, text: `${Math.round(this.worst * 196.85 / 10) * 10} ft/min, target ${Math.round(this.smooth * 196.85 / 10) * 10} or less` },
       { name: 'Cargo care', ok: this.care >= CARE, text: `${Math.floor(this.care)}%, target ${CARE}% or more` }];
     return { stars: max(1, marks.filter(m => m.ok).length), time: t, marks };
   }
