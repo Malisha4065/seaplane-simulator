@@ -3,7 +3,7 @@ import * as THREE from '../../lib/three.module.js';
 const KT = 1.94384, FT = 3.28084, TAU = Math.PI * 2;
 export class Panel {
   constructor() {
-    this.W = 1400; this.H = 640; const mk = () => { const c = document.createElement('canvas'); c.width = this.W; c.height = this.H; return c; }; this.c = mk(); this.bg = mk(); this.x = this.c.getContext('2d'); this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.W = 1400; this.H = 640; const mk = () => { const c = document.createElement('canvas'); c.width = this.W; c.height = this.H; return c; }; this.c = mk(); this.bg = mk(); this.x = this.c.getContext('2d'); this.tex = new THREE.CanvasTexture(this.c); /* uploaded as plain data and decoded in the shader: an sRGB upload stalls some drivers for over 10 ms */ this.tex.anisotropy = 8; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter;
     this.d = { asi: [150, 190, 118], ai: [405, 190, 122], alt: [660, 190, 118], tc: [150, 455, 118], hi: [405, 455, 122], vsi: [660, 455, 118], mp: [905, 170, 100], rpm: [1115, 170, 100], fuel: [890, 385, 74], oil: [1050, 385, 74], cht: [1210, 385, 74], flap: [890, 550, 62], trim: [1050, 550, 62] };
     this.static(); this.last = 0;
   }
