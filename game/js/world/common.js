@@ -9,7 +9,7 @@ export const U = {
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uSkyUp: { value: new THREE.Color(.3, .4, .6) }, uSkyDn: { value: new THREE.Color(.1, .1, .1) },
   uSky: { value: null }, uHaze: { value: 1 }, uNight: { value: 0 },
   uH: { value: null }, uHF: { value: null }, uN: { value: null }, uNF: { value: null }, uShadow: { value: null },
-  uColor: { value: null }, uColorF: { value: null }, uCover: { value: null }, uNoise: { value: null },
+  uColor: { value: null }, uColorF: { value: null }, uCover: { value: null }, uNoise: { value: null }, uSt0: { value: null }, uSt1: { value: null }, uStC: { value: new THREE.Vector4() },
   uCloud: { value: new THREE.Vector4(0.35, 1300, 900, 0) }, uCloudOff: { value: new THREE.Vector2() }, uCloudMap: { value: null },
   uClipY: { value: -1e6 }, uLodY: { value: 0 }, uLodS: { value: 1 }, uTreeR: { value: new THREE.Vector2(1100, 4000) }, uRev: { value: 0 },
   uPlaneSh: { value: null }, uPlaneMat: { value: new THREE.Matrix4() },
@@ -18,8 +18,8 @@ export const U = {
 export const GLSL = /* glsl */`
 precision highp float; precision highp sampler3D;
 uniform vec3 uCam, uSun, uSunCol, uSkyUp, uSkyDn; uniform float uTime, uHaze, uNight, uClipY, uLodY, uLodS, uRev;
-uniform sampler2D uSky, uH, uHF, uN, uNF, uShadow, uColor, uColorF, uCover, uNoise, uCloudMap, uPlaneSh;
-uniform vec4 uCloud; uniform vec2 uCloudOff, uTreeR; uniform mat4 uPlaneMat;
+uniform sampler2D uSky, uH, uHF, uN, uNF, uShadow, uColor, uColorF, uCover, uNoise, uCloudMap, uPlaneSh, uSt0, uSt1;
+uniform vec4 uCloud, uStC; uniform vec2 uCloudOff, uTreeR; uniform mat4 uPlaneMat;
 #define PI 3.14159265
 const float INNER=${INNER}., OUTER=${OUTER}.;
 float sat(float x){return clamp(x,0.,1.);}

@@ -1,7 +1,7 @@
 // Registry of places to fly. Each entry points at a self-contained data folder with the same file set.
 const D = Math.PI / 180;
 export const LOCATIONS = [{
-  id: 'howe-sound', name: 'Vancouver & Howe Sound', region: 'British Columbia, Canada', path: './locations/howe-sound/', bytes: 33444025, buildings: 304435,
+  id: 'howe-sound', name: 'Vancouver & Howe Sound', region: 'British Columbia, Canada', path: './locations/howe-sound/', bytes: 34366527, buildings: 304435,
   starts: [
     { id: 'harbour', name: 'Vancouver Harbour', note: 'Downtown seaplane base', x: 10134, z: 22879, h: 75 * D },
     { id: 'english', name: 'English Bay', note: 'Open water, freighters at anchor', x: 4300, z: 22700, h: 285 * D },
@@ -13,5 +13,5 @@ export const LOCATIONS = [{
   ],
   labels: [['Vancouver', 11500, 25400], ['English Bay', 3200, 23800], ['West Vancouver', 5000, 17600], ['Bowen Island', -8800, 13800], ['Gambier Island', -9800, 3000], ['Anvil Island', -4000, -3600], ['Gibsons', -20400, 12200], ['Horseshoe Bay', 1200, 13700], ['Squamish', 8200, -21500], ['Indian Arm', 27200, 9000], ['Capilano Lake', 9000, 11300], ['Clowhom Lake', -17500, -26500], ['Strait of Georgia', -19000, 22500], ['Howe Sound', -900, 5200], ['Garibaldi', 28500, -24500]],
   bridge: { a: [7985, 20685], b: [8146, 20174] }, dock: { x: 10153, z: 22913, h: 75 * D }, ships: [[3000, 23600, 1.2], [1500, 22500, 1.5], [4300, 24000, 1.0], [600, 24100, 1.35], [1700, 23500, 1.1], [13500, 22500, 1.5], [18900, 22000, 1.65]],
-  credits: 'Elevation: Terrain Tiles (Mapzen), with data from Natural Resources Canada and USGS. Imagery: modified Copernicus Sentinel data 2022, 2024. Land cover: © ESA WorldCover 2021, CC BY 4.0. Buildings: Overture Maps, © OpenStreetMap contributors, ODbL.',
+  credits: 'Elevation: Terrain Tiles (Mapzen), with data from Natural Resources Canada and USGS. Imagery: modified Copernicus Sentinel data 2022, 2024. Land cover: © ESA WorldCover 2021, CC BY 4.0. Buildings: Overture Maps, © OpenStreetMap contributors, ODbL. Streets, yards and docks: © OpenStreetMap contributors, ODbL.',
 }];

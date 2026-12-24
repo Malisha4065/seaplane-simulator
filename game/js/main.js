@@ -8,6 +8,7 @@ import { Terrain } from './world/terrain.js';
 import { Water } from './world/water.js';
 import { Forest } from './world/forest.js';
 import { City } from './world/city.js';
+import { Streets } from './world/streets.js';
 import { Clouds } from './world/clouds.js';
 import { Objects, Spray } from './world/objects.js';
 import { Seaplane } from './sim/physics.js';
@@ -17,9 +18,9 @@ import { Sound } from './plane/audio.js';
 
 const $ = i => document.getElementById(i), clamp = (v, a, b) => v < a ? a : v > b ? b : v, KT = 1.94384, FT = 3.28084, D2R = Math.PI / 180;
 const QUAL = {
-  low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: 1700, city: .55, waveTex: 128, waterSeg: 128, scale: .75 },
-  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, waveTex: 256, waterSeg: 160, scale: 1 },
-  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, waveTex: 256, waterSeg: 224, scale: 1 },
+  low: { color: 4096, dpr: 1, msaa: 0, refl: .22, reflCity: false, cloudSteps: 20, cloudScale: .2, tree1: 450, tree2: 1700, city: .55, streets: 1024, waveTex: 128, waterSeg: 128, scale: .75 },
+  medium: { color: 4096, dpr: 1, msaa: 0, refl: .33, reflCity: true, cloudSteps: 24, cloudScale: .25, tree1: 750, tree2: 2800, city: .9, streets: 2048, waveTex: 256, waterSeg: 160, scale: 1 },
+  high: { color: 6144, dpr: 1.5, msaa: 4, refl: .5, reflCity: true, cloudSteps: 44, cloudScale: .34, tree1: 1100, tree2: 4200, city: 1.3, streets: 2048, waveTex: 256, waterSeg: 224, scale: 1 },
 };
 const store = (() => { try { return JSON.parse(localStorage.getItem('seaplane') || '{}'); } catch { return {}; } })(), save = () => { try { localStorage.setItem('seaplane', JSON.stringify(set)); } catch { /* private mode */ } };
 const set = { time: 17.6, cloud: .34, wind: 6, dir: 290, haze: 1, assist: 1, q: '', vol: .8, start: 'harbour', air: false, ...store };
@@ -32,7 +33,7 @@ class Game {
     if (!set.q) { const x = r.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'), n = e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; set.q = /RTX|GTX 1[0-9]|RX [5-9]|Arc|Apple M/i.test(n) ? 'high' : /HD Graphics|swiftshader|llvmpipe/i.test(n) ? 'low' : 'medium'; } if (url.get('q')) set.q = url.get('q');
     const q = this.q = QUAL[set.q] || QUAL.medium; p.quality(q); p.scale = q.scale; this.scene = new THREE.Scene(); this.cam = new THREE.Vector3();
     this.loc = await new Location(def).load(r, q, f => { $('bar').style.width = f * 100 + '%'; }); $('loadmsg').textContent = 'Building the scene'; await new Promise(f => setTimeout(f, 30));
-    this.atmo = new Atmosphere(r); this.waves = new WaveField(); this.terrain = new Terrain(this.loc); this.water = new Water(r, this.loc, q); this.forest = new Forest(r, q); this.city = new City(this.loc, q); this.clouds = new Clouds(q); this.model = new PlaneModel(); this.spray = new Spray(); this.sound = new Sound();
+    this.atmo = new Atmosphere(r); this.waves = new WaveField(); this.terrain = new Terrain(this.loc); this.water = new Water(r, this.loc, q); this.forest = new Forest(r, q); this.city = new City(this.loc, q); this.streets = new Streets(r, this.loc.streets, this.loc, q); this.loc.streets = null; this.city.group.add(this.streets.mesh); this.clouds = new Clouds(q); this.model = new PlaneModel(); this.spray = new Spray(); this.sound = new Sound();
     this.objs = new Objects(def, this.loc, () => { const g = this.model.ext.clone(true); g.traverse(o => { if (o.material?.isShaderMaterial) o.visible = false; }); return g; });
     this.scene.add(this.terrain.mesh, this.city.group, this.forest.group, this.atmo.dome, this.water.group, this.model.group, this.spray.mesh); for (const i of this.objs.items) this.scene.add(i.o);
     const s = this.sun = new THREE.DirectionalLight(0xffffff, 1); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); const c = s.shadow.camera; c.left = c.bottom = -8.6; c.right = c.top = 8.6; c.near = 1; c.far = 60; s.shadow.bias = -.0006; s.shadow.normalBias = .025; this.scene.add(s, s.target);
@@ -48,7 +49,7 @@ class Game {
     U.uCloud.value.set(set.cloud, 1450, 950, 0); this.pipe.exposure = this.atmo.exposure * (1 + set.cloud * .15);
   }
   place() { const s = this.startSel, air = set.air; const lvl = this.loc.water(s.x, s.z) ?? 0; this.plane.reset({ x: s.x, z: s.z, heading: s.h, y: air ? Math.max(this.loc.ground(s.x, s.z), lvl) + 610 : undefined, speed: air ? 50 : 0 }); this.hold = null; this.in = { e: 0, a: 0, r: 0 }; this.snap = true; this.spray.p.forEach(p => { p.l = 0; }); this.tip = -1; }
-  obstacle(x, y, z) { const g = this.loc.ground(x, z); if (y < g + 13 && g > 2 && g < 1200 && this.loc.trees(x, z) > .62) return 'the trees'; for (const c of this.near) { const dx = x - c[0], dz = z - c[1]; if (y > c[6]) continue; const u = dx * c[2] - dz * c[3], v = dx * c[3] + dz * c[2]; if (Math.abs(u) < c[4] && Math.abs(v) < c[5]) return 'a building'; } return this.objs.hit(x, y, z); }
+  obstacle(x, y, z) { const g = this.loc.ground(x, z); if (y < g + 13 && g > 2 && g < 1200 && this.loc.trees(x, z) > .62) return 'the trees'; for (const c of this.near) { const dx = x - c[0], dz = z - c[1]; if (y > c[6]) continue; const u = dx * c[2] - dz * c[3], v = dx * c[3] + dz * c[2]; if (Math.abs(u) < c[4] && Math.abs(v) < c[5]) return 'a building'; } return this.objs.hit(x, y, z) || this.streets.hit(x, y, z); }
   scan() { // buildings close to the aircraft, refreshed a few times a second
     const P = this.plane.pos, C = this.city, i0 = (P[0] + INNER / 2) / 1024 | 0, j0 = (P[2] + INNER / 2) / 1024 | 0; this.near = []; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const c = C.chunks.get((j0 + b) * 64 + i0 + a); if (!c || P[1] > c.y + c.top + 160) continue; for (let k = c.st; k < c.st + c.n; k++) { const x = C.at[k * 4], z = C.at[k * 4 + 2], w = C.sz[k * 3] / 2, d = C.sz[k * 3 + 1] / 2; if (Math.abs(x - P[0]) > 60 + w || Math.abs(z - P[2]) > 60 + w) continue; const t = C.at[k * 4 + 3]; this.near.push([x, z, Math.cos(t), Math.sin(t), w, d, C.at[k * 4 + 1] + C.sz[k * 3 + 2]]); } }
     const e = 60, G = (x, z) => this.loc.ground(x, z), W = this.windV; this.windG = Math.max(0, G(P[0], P[2])); this.lift = clamp(((G(P[0] + e, P[2]) - G(P[0] - e, P[2])) * W[0] + (G(P[0], P[2] + e) - G(P[0], P[2] - e)) * W[2]) / (2 * e) * .7, -4, 4);
@@ -101,7 +102,7 @@ class Game {
     const c = this.cam, m = this.model.group; m.quaternion.set(...p.q); m.position.set(p.pos[0] - c.x, p.pos[1] - c.y, p.pos[2] - c.z); for (const i of this.objs.items) { const x = i.x - c.x, z = i.z - c.z, d = x * x + z * z; i.o.position.set(x, i.y - c.y - d / 14650000, z); i.o.visible = d < 14000 ** 2; }
     this.sun.visible = true; this.sun.intensity = Math.PI * (this.sunVis ?? 1); this.sun.target.position.copy(m.position); this.sun.position.copy(m.position).addScaledVector(U.uSun.value, 30); this.planeShadow(p);
     // reflection level: the lake or sea under the camera
-    const lv = this.loc.water(c.x, c.z) ?? this.loc.water(p.pos[0], p.pos[2]) ?? 0; this.pipe.frame({ scene: this.scene, water: this.water, terrain: this.terrain, forest: this.forest, city: this.city, clouds: this.clouds, atmo: this.atmo, loc: this.loc, camPos: c, reflLevel: lv, shift: (x, y, z) => { for (const o of [m, this.spray.mesh, this.sun, this.sun.target, ...this.objs.items.map(i => i.o)]) { o.position.x += x; o.position.y += y; o.position.z += z; } } });
+    const lv = this.loc.water(c.x, c.z) ?? this.loc.water(p.pos[0], p.pos[2]) ?? 0; this.streets.update(c); this.pipe.frame({ scene: this.scene, water: this.water, terrain: this.terrain, forest: this.forest, city: this.city, clouds: this.clouds, atmo: this.atmo, loc: this.loc, camPos: c, reflLevel: lv, shift: (x, y, z) => { for (const o of [m, this.spray.mesh, this.sun, this.sun.target, ...this.objs.items.map(i => i.o)]) { o.position.x += x; o.position.y += y; o.position.z += z; } } });
     this.sound.update(p, this.state === 'fly' && this.view === 'cockpit', !run, this.muted, 10); if (this.state === 'fly') { const k = this.view === 'cockpit' || this.clean; if ($('strip').hidden !== k) $('strip').hidden = $('mini').hidden = k; this.hud(dt); }
   }
   planeShadow(p) {

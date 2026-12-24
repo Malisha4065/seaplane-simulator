@@ -1,7 +1,7 @@
 # Seaplane Simulator
 
 A seaplane flight simulator that runs in a desktop browser. The first location is Vancouver Harbour and
-Howe Sound in British Columbia, about 65 km across, built from real elevation, satellite and building data.
+Howe Sound in British Columbia, about 65 km across, built from real elevation, satellite, building and street data.
 
 ![Flying north up Howe Sound under broken cloud](docs/screenshots/howe-sound.jpg)
 
@@ -46,6 +46,7 @@ until the nose rises. Ease off as the floats start to skim, then lift off at abo
 - Elevation: Terrain Tiles on AWS (Mapzen), with data from Natural Resources Canada and USGS
 - Imagery: contains modified Copernicus Sentinel data 2022, 2024
 - Land cover: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data, CC BY 4.0
+- Streets, land use and piers: © OpenStreetMap contributors, available under the Open Database License (ODbL)
 - Buildings: Overture Maps Foundation, © OpenStreetMap contributors, available under the
   [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/)
 - [three.js](https://threejs.org), MIT licence, in `game/lib`

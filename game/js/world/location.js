@@ -1,6 +1,7 @@
 // Loads one location (a self-contained folder of real-world data) and answers CPU queries about it.
 import * as THREE from '../../lib/three.module.js';
 import { U, INNER, OUTER, HN, FN, pass, fsMat, rt, noiseTexture } from './common.js';
+import { parseStreets, carveDocks } from './streets.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 async function bitmap(url, note, opt = {}) {
@@ -17,9 +18,9 @@ export class Location {
   async load(r, q, progress) {
     const base = this.def.path, total = this.def.bytes; let got = 0; const note = n => { got += n; progress(Math.min(.97, got / total)); }, L = (f, o) => bitmap(base + f, note, o);
     const cs = q.color, half = cs / 2, big = { resizeWidth: half, resizeHeight: half, resizeQuality: 'high' };
-    const ph = L('height.png'), pf = L('height_far.png'), pw = L('water.png'), pb = L('buildings.png'), pc = ['00', '01', '10', '11'].map(k => L(`color_${k}.jpg`, half === 3072 ? {} : big)), pcf = L('color_far.jpg'), pm = L('map.jpg').catch(() => null), pcv = L('cover.jpg', { resizeWidth: 2048, resizeHeight: 2048, resizeQuality: 'high' });
+    const ph = L('height.png'), pf = L('height_far.png'), pw = L('water.png'), pb = L('buildings.png'), pc = ['00', '01', '10', '11'].map(k => L(`color_${k}.jpg`, half === 3072 ? {} : big)), pcf = L('color_far.jpg'), ps = fetch(base + 'streets.bin').then(async f => { if (!f.ok) throw new Error('streets.bin: ' + f.status); const b = await f.arrayBuffer(); note(b.byteLength); return b; }), pm = L('map.jpg').catch(() => null), pcv = L('cover.jpg', { resizeWidth: 2048, resizeHeight: 2048, resizeQuality: 'high' });
     this.H = heights(await ph); this.HF = heights(await pf); { const d = pixels(await pw), w = this.W = new Uint8Array(HN * HN); for (let i = 0; i < w.length; i++) w[i] = d[i * 4]; }
-    this.bld = pixels(await pb); this.map = await pm; // ready before the menu: once frames are being drawn, a late picture can wait many seconds for its turn
+    this.bld = pixels(await pb); this.streets = parseStreets(await ps); carveDocks(this.streets.piers, this.H, HN); this.map = await pm; // ready before the menu: once frames are being drawn, a late picture can wait many seconds for its turn
     U.uH.value = ftex(this.H, HN); U.uHF.value = ftex(this.HF, FN); r.initTexture(U.uH.value); r.initTexture(U.uHF.value);
     // satellite colour, four quadrants copied into one texture
     const tex = (b, srgb, aniso = 8) => { const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = aniso; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
