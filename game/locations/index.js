@@ -12,6 +12,6 @@ export const LOCATIONS = [{
     { id: 'indian', name: 'Indian Arm', note: 'Narrow and steep', x: 22700, z: 19158, h: 45 * D },
   ],
   labels: [['Vancouver', 11500, 25400], ['English Bay', 3200, 23800], ['West Vancouver', 5000, 17600], ['Bowen Island', -8800, 13800], ['Gambier Island', -9800, 3000], ['Anvil Island', -4000, -3600], ['Gibsons', -20400, 12200], ['Horseshoe Bay', 1200, 13700], ['Squamish', 8200, -21500], ['Indian Arm', 27200, 9000], ['Capilano Lake', 9000, 11300], ['Clowhom Lake', -17500, -26500], ['Strait of Georgia', -19000, 22500], ['Howe Sound', -900, 5200], ['Garibaldi', 28500, -24500]],
-  bridge: { a: [7985, 20685], b: [8146, 20174] }, dock: { x: 10153, z: 22913, h: 75 * D }, ships: [[3000, 23600, 1.2], [1500, 22500, 1.5], [4300, 24000, 1.0], [600, 24100, 1.35], [2400, 24700, 1.1], [15600, 21350, 1.5], [17800, 21600, 1.65]],
+  bridge: { a: [7985, 20685], b: [8146, 20174] }, dock: { x: 10153, z: 22913, h: 75 * D }, ships: [[3000, 23600, 1.2], [1500, 22500, 1.5], [4300, 24000, 1.0], [600, 24100, 1.35], [1700, 23500, 1.1], [13500, 22500, 1.5], [18900, 22000, 1.65]],
   credits: 'Elevation: Terrain Tiles (Mapzen), with data from Natural Resources Canada and USGS. Imagery: modified Copernicus Sentinel data 2022, 2024. Land cover: © ESA WorldCover 2021, CC BY 4.0. Buildings: Overture Maps, © OpenStreetMap contributors, ODbL.',
 }];
