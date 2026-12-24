@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Seaplane Simulator</title>
+<meta name="claude:search" content="A realistic seaplane flight simulator for desktop browsers. Fly a single-engine floatplane over a large real landscape of fjords, mountains, islands and a harbour city. External and cockpit views, working instruments, weather and time of day settings, and a map for choosing where to start. Free flight game with simulator-leaning physics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Flight view"></canvas>
+<div id="hud" hidden>
+  <div id="strip">
+    <div class="g"><b id="h-ias">0</b><span>knots</span></div><div class="g"><b id="h-alt">0</b><span>feet</span></div><div class="g"><b id="h-vs">0</b><span>ft/min</span></div><div class="g"><b id="h-hdg">000</b><span>heading</span></div>
+    <div class="bars"><label>Throttle<i><u id="h-thr"></u></i></label><label>Flaps<i><u id="h-flap"></u></i></label><label>Trim<i class="mid"><u id="h-trim"></u></i></label></div>
+    <div class="st" id="h-state"></div>
+  </div>
+  <p id="hint" role="status"></p>
+  <canvas id="mini" width="220" height="220" aria-label="Map around the aircraft"></canvas>
+  <div id="fps" hidden></div>
+</div>
+<section id="load"><h1>Seaplane Simulator</h1><p id="loadmsg">Loading Vancouver &amp; Howe Sound</p><div class="prog"><i id="bar"></i></div></section>
+<section id="menu" hidden>
+  <div class="panel">
+    <h1>Seaplane Simulator</h1>
+    <p class="loc"><b id="m-loc"></b><span id="m-reg"></span></p>
+    <h2>Start from</h2><div id="starts"></div>
+    <label class="chk"><input type="checkbox" id="s-air"> Start in the air at 2,000 ft</label>
+    <h2>Conditions</h2>
+    <label class="row">Time <input type="range" id="s-time" min="4.8" max="22.4" step="0.1"><output id="o-time"></output></label>
+    <label class="row">Clouds <input type="range" id="s-cloud" min="0" max="0.8" step="0.02"><output id="o-cloud"></output></label>
+    <label class="row">Wind <input type="range" id="s-wind" min="0" max="24" step="1"><output id="o-wind"></output></label>
+    <label class="row">From <input type="range" id="s-dir" min="0" max="350" step="10"><output id="o-dir"></output></label>
+    <label class="row">Haze <input type="range" id="s-haze" min="0.2" max="5" step="0.1"><output id="o-haze"></output></label>
+    <h2>Handling and display</h2>
+    <label class="row">Flight model <select id="s-assist"><option value="1">Simcade: rudder and trim help</option><option value="0">Full simulator: no help</option></select></label>
+    <label class="row">Graphics <select id="s-q"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <label class="row">Volume <input type="range" id="s-vol" min="0" max="1" step="0.05"><output id="o-vol"></output></label>
+    <div class="go"><button id="fly" class="main">Fly</button><button id="resume" hidden>Resume flight</button><button id="b-keys">Controls</button></div>
+  </div>
+  <div class="mapwrap"><canvas id="map" width="1000" height="1000" aria-label="Location map. Click water to start there."></canvas><p id="mapmsg">Click any water on the map to start there.</p></div>
+</section>
+<section id="keys" hidden><div class="sheet"><h2>Controls</h2><div class="cols" id="keylist"></div>
+<h2>Taking off</h2><p>Raise the water rudders with G. Set take-off flap by pressing ] twice. Hold R for full throttle and hold the nose up with S until it climbs onto the step at about 30 knots. Ease off, let the speed build, then pull back gently near 55 knots.</p>
+<h2>Landing</h2><p>Fly into the wind at 65 to 70 knots with flap down. Level off a few feet above the water with a little power and let it settle nose slightly high. Close the throttle once both floats are down and hold S as it slows.</p>
+<p id="credits"></p><button id="closekeys" class="main">Close</button></div></section>
+<section id="crash" hidden><div class="sheet small"><h2 id="crashwhy"></h2><p id="crashinfo"></p><button id="again" class="main">Try again</button><button id="tomenu">Menu</button></div></section>
+<section id="fail" hidden><div class="sheet small"><h2>The simulator could not start</h2><p id="failmsg"></p></div></section>
+<script type="module" src="./js/main.js"></script>
+</body></html>

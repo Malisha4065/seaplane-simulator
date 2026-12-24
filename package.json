@@ -1,0 +1,1 @@
+{ "name": "seaplane-simulator", "private": true, "type": "module", "scripts": { "test": "node tests/flight.mjs" } }
