@@ -31,6 +31,7 @@ Then open http://localhost:8123. Press `H` in flight for the full list of keys.
 | Throttle up / down | `R` / `F` |
 | Flaps up / down | `[` / `]` |
 | Water rudders | `G` |
+| Engine start / stop | `I` |
 | Change view | `C` |
 | Menu and map | `M` |
 
@@ -39,10 +40,13 @@ until the nose rises. Ease off as the floats start to skim, then lift off at abo
 
 **Land:** use the same flap, fly the approach at about 65 knots, and raise the nose gently just above the water.
 
+**Missions:** pick Missions in the menu for a delivery with a target time and up to three stars. The panel at the top left
+gives the distance and the heading to steer. To unload, come alongside the dock below 6 knots.
+
 ## Develop
 
 - `game/` is the whole game: plain JavaScript modules and three.js, with no build step.
-- `npm test` runs the flight tests (take-off, climb, cruise, stall, glide, landing) without a browser.
+- `npm test` runs the flight tests (take-off, climb, cruise, stall, glide, landing) and the mission tests without a browser.
 - `tools/` holds the scripts that made the location from open data.
 
 ## Credits

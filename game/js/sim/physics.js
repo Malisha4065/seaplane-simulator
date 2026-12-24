@@ -68,25 +68,25 @@ export class Seaplane {
     this.pos = [0, 2, 0]; this.q = [0, 0, 0, 1]; this.vel = [0, 0, 0]; this.w = [0, 0, 0];
     this.ctl = { elev: 0, ail: 0, rud: 0, trim: 0, throttle: 0, prop: 1, flap: 0, waterRudder: false };
     this.flapPos = 0; this.surf = { e: 0, a: 0, r: 0 };
-    this.rpm = 0; this.mp = 29.9; this.power = 0; this.engineOn = false; this.starter = 0; this.fuel = 180; this.cht = 15;
+    this.rpm = 0; this.mp = 29.9; this.power = 0; this.engineOn = false; this.starter = 0; this.fuel = 180; this.payload = 0; this.moor = null; this.cht = 15;
     this.t = 0; this.crashed = null; this.onWater = false; this.wet = 0; this.g = 1; this.aoa = 0; this.beta = 0; this.ias = 0; this.tas = 0; this.stall = 0;
     this.thrust = 0; this.vi = 0; this.secs = secs; this.spray = secs.map(() => 0); this.F = [0, 0, 0]; this.M = [0, 0, 0]; this.R = new Float64Array(9);
     this.lastTouch = null; this.waterDist = 0; this.acc = 0; this.wind = [0, 0, 0]; this._w = [0, 0, 0, 0]; this.gLoad = 1; this.airTime = 0; this.agl = 0; this.dragW = 0;
     this.rot();
   }
-  get mass() { return SPEC.emptyMass + SPEC.crew + this.fuel; }
+  get mass() { return SPEC.emptyMass + SPEC.crew + this.fuel + this.payload; }
   rot() {
     const [x, y, z, w] = this.q, R = this.R;
     R[0] = 1 - 2 * (y * y + z * z); R[1] = 2 * (x * y - z * w); R[2] = 2 * (x * z + y * w);
     R[3] = 2 * (x * y + z * w); R[4] = 1 - 2 * (x * x + z * z); R[5] = 2 * (y * z - x * w);
     R[6] = 2 * (x * z - y * w); R[7] = 2 * (y * z + x * w); R[8] = 1 - 2 * (x * x + y * y);
   }
-  reset(o) {  // {x,y,z,heading(rad, 0=north, clockwise), speed, engine, flap}
+  reset(o) {  // {x,y,z,heading(rad, 0=north, clockwise), speed, engine, flap, payload(kg), moor}
     const h = -(o.heading || 0); this.q = [0, sin(h / 2), 0, cos(h / 2)]; this.rot();
     const lvl = this.env.water(o.x, o.z); this.pos = [o.x, o.y ?? ((lvl ?? this.env.ground(o.x, o.z)) + 2.02), o.z];
     const s = o.speed || 0; this.vel = [-this.R[2] * s, 0, -this.R[8] * s]; this.w = [0, 0, 0]; this.crashed = null; this.lastTouch = null; this.airTime = 0; this.waterDist = 0;
     this.engineOn = o.engine !== false; this.rpm = this.engineOn ? (s ? 1900 : 650) : 0; Object.assign(this.ctl, { elev: 0, ail: 0, rud: 0, trim: s ? 0.05 : 0.12, throttle: s ? 0.55 : 0, prop: s ? 0.72 : 1, flap: o.flap || 0, waterRudder: !s });
-    this.flapPos = this.ctl.flap; this.fuel = 180; this.vi = 0; this.mp = this.engineOn ? (s ? 24 : 11.5) : 29.9; this.surf = { e: 0, a: 0, r: 0 }; this.gLoad = 1;
+    this.flapPos = this.ctl.flap; this.fuel = 180; this.payload = o.payload || 0; this.moor = o.moor || null; this.starter = 0; this.vi = 0; this.mp = this.engineOn ? (s ? 24 : 11.5) : 29.9; this.surf = { e: 0, a: 0, r: 0 }; this.gLoad = 1;
   }
   // attitude read-outs
   get heading() { const h = atan2(-this.R[2], this.R[8]); return (h + 2 * PI) % (2 * PI); }
@@ -153,7 +153,7 @@ export class Seaplane {
     const thr = this.thrust, om = this.rpm * PI / 30, Q = om > 20 ? this.power / om : 0; this.force([0, -0.02, -3.1], 0, 0, -thr);
     M[2] += Q * 0.45; M[1] += thr * 0.30 * clamp(this.aoa, -0.4, 0.4) * (fwd > 5 ? 1 : 0); const Hz = -9 * om; M[0] -= w[1] * Hz; M[1] += w[0] * Hz;
 
-    this.hydro(dt); this.contacts(dt, gnd);
+    this.hydro(dt); this.contacts(dt, gnd); if (this.moor) this.lines();
 
     // integrate
     const m = this.mass, fx = R[0] * F[0] + R[1] * F[1] + R[2] * F[2], fy = R[3] * F[0] + R[4] * F[1] + R[5] * F[2], fz = R[6] * F[0] + R[7] * F[1] + R[8] * F[2];
@@ -178,7 +178,7 @@ export class Seaplane {
     const n3 = P / (0.040 * rho * SPEC.propD ** 5); const nf = Math.cbrt(max(n3, 0)) * 60;          // speed the fine-pitch blade settles at
     const wm = V * 60 / (SPEC.propD * 0.72) * (run ? 0.80 : 0.42);                                     // windmilling
     let tgt = run ? min(set, max(560, nf * (1 + V * 0.004), wm)) : min(set, V > 28 ? wm : 0); if (!run && this.starter > 0) tgt = 120;
-    this.rpm += (tgt - this.rpm) * min(1, dt * (run ? 2.2 : this.starter > 0 ? 3 : 0.9)); if (!run && this.rpm < 2) this.rpm = 0; this.power = P;
+    this.rpm += (tgt - this.rpm) * min(1, dt * (run ? 2.2 : this.starter > 0 ? 3 : 0.9)); if (!run && this.rpm < 2 && !this.starter) this.rpm = 0; this.power = P;
     // momentum theory with a profile-loss factor
     const J = V / max(3, this.rpm / 60 * SPEC.propD), eta = 0.70 + 0.17 * smooth(0, 0.7, J); const Pe = eta * P; let vi = Math.cbrt(Pe / (2 * rho * A));   // static value bounds the root from above, so Newton converges
     for (let i = 0; i < 6; i++) { const f = 2 * rho * A * vi * (V + vi) ** 2 - Pe, d = 2 * rho * A * ((V + vi) ** 2 + 2 * vi * (V + vi)) + 1; vi = max(0, vi - f / d); }
@@ -246,6 +246,11 @@ export class Seaplane {
       }
       const o = env.obstacle && env.obstacle(x, y, z); if (o) return this.crash(sp < 1.5 ? 'Bumped into ' + o : 'Hit ' + o);
     }
+  }
+  lines() { // mooring lines: draw the aircraft in to its berth {x, z, h} and hold it there
+    const { R, pos, vel, moor } = this, m = this.mass, pull = (d, v) => clamp(0.3 * d - 1.1 * v, -0.9, 0.9) * m, fx = pull(moor.x - pos[0], vel[0]), fz = pull(moor.z - pos[2], vel[2]);
+    this.force([0, 0, 0], R[0] * fx + R[6] * fz, R[1] * fx + R[7] * fz, R[2] * fx + R[8] * fz);
+    this.M[1] += SPEC.I[1] * (0.5 * Math.sin(this.heading - moor.h) - 1.4 * this.w[1]);
   }
   crash(why) { this.crashed = why; this.engineOn = false; this.power = this.thrust = 0; }
 }

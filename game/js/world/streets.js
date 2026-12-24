@@ -39,7 +39,7 @@ export class Streets {
     this.buildPiers(piers, loc);
   }
   buildPiers(list, loc) {
-    const { starts, dock } = loc.def, clear = p => p.every(([x, z]) => starts.every(s => { const dx = x - s.x, dz = z - s.z, f = dx * Math.sin(s.h) - dz * Math.cos(s.h), side = Math.abs(dx * Math.cos(s.h) + dz * Math.sin(s.h)); return Math.hypot(dx, dz) > 45 && !(f > 0 && f < 900 && side < 40); }) && (!dock || Math.hypot(x - dock.x, z - dock.z) > 60)); // keep starting spots, takeoff runs and the seaplane dock free
+    const { starts, docks = [] } = loc.def, clear = p => p.every(([x, z]) => starts.every(s => { const dx = x - s.x, dz = z - s.z, f = dx * Math.sin(s.h) - dz * Math.cos(s.h), side = Math.abs(dx * Math.cos(s.h) + dz * Math.sin(s.h)); return Math.hypot(dx, dz) > 45 && !(f > 0 && f < 900 && side < 40); }) && docks.every(d => Math.hypot(x - d.x, z - d.z) > d.clear)); // keep starting spots, takeoff runs and the seaplane dock free
     const v = [], ix = []; this.bins = new Map(); this.piers = list.filter(p => clear(p.p)); // vertex: x y z, then what it is: 0 top, 1-4 wall normal; plus 8 for concrete
     const add = (x, y, z, f) => { v.push(x, y, z, f); return v.length / 4 - 1; };
     for (const q of this.piers) {

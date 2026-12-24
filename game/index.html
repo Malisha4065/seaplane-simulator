@@ -13,6 +13,8 @@
     <div class="st" id="h-state"></div>
   </div>
   <p id="hint" role="status"></p>
+  <div id="job" hidden><b id="j-task" role="status"></b><div class="jr"><i id="j-arrow" aria-hidden="true"></i><div class="g"><b id="j-dist"></b><span>to go</span></div><div class="g"><b id="j-hdg"></b><span>steer</span></div><div class="g"><b id="j-time"></b><span id="j-par"></span></div><div class="g"><b id="j-care"></b><span>cargo</span></div></div></div>
+  <div id="tag" hidden></div>
   <canvas id="mini" width="220" height="220" aria-label="Map around the aircraft"></canvas>
   <div id="fps" hidden></div>
 </div>
@@ -21,14 +23,16 @@
   <div class="panel">
     <h1>Seaplane Simulator</h1><p class="ver"></p>
     <p class="loc"><b id="m-loc"></b><span id="m-reg"></span></p>
-    <h2>Start from</h2><div id="starts"></div>
+    <div class="seg"><button id="m-free">Free flight</button><button id="m-jobs">Missions</button></div>
+    <div id="jobs" hidden><h2>Choose a mission</h2><div id="joblist" class="list"></div><p id="j-brief"></p><p id="j-cond"></p></div>
+    <div id="free"><h2>Start from</h2><div id="starts" class="list"></div>
     <label class="chk"><input type="checkbox" id="s-air"> Start in the air at 2,000 ft</label>
     <h2>Conditions</h2>
     <label class="row">Time <input type="range" id="s-time" min="4.8" max="22.4" step="0.1"><output id="o-time"></output></label>
     <label class="row">Clouds <input type="range" id="s-cloud" min="0" max="0.8" step="0.02"><output id="o-cloud"></output></label>
     <label class="row">Wind <input type="range" id="s-wind" min="0" max="24" step="1"><output id="o-wind"></output></label>
     <label class="row">From <input type="range" id="s-dir" min="0" max="350" step="10"><output id="o-dir"></output></label>
-    <label class="row">Haze <input type="range" id="s-haze" min="0.2" max="5" step="0.1"><output id="o-haze"></output></label>
+    <label class="row">Haze <input type="range" id="s-haze" min="0.2" max="5" step="0.1"><output id="o-haze"></output></label></div>
     <h2>Handling and display</h2>
     <label class="row">Flight model <select id="s-assist"><option value="1">Simcade: rudder and trim help</option><option value="0">Full simulator: no help</option></select></label>
     <label class="row">Graphics <select id="s-q"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
@@ -42,6 +46,7 @@
 <h2>Landing</h2><p>Fly into the wind at 65 to 70 knots with flap down. Level off a few feet above the water with a little power and let it settle nose slightly high. Close the throttle once both floats are down and hold S as it slows.</p>
 <p id="credits"></p><button id="closekeys" class="main">Close</button></div></section>
 <section id="crash" hidden><div class="sheet small"><h2 id="crashwhy"></h2><p id="crashinfo"></p><button id="again" class="main">Try again</button><button id="tomenu">Menu</button></div></section>
+<section id="result" hidden><div class="sheet small"><h2>Delivered</h2><p id="r-name"></p><p id="r-stars" role="img"></p><div id="r-marks"></div><p id="r-best"></p><button id="r-again" class="main">Fly it again</button><button id="r-menu">Menu</button></div></section>
 <section id="fail" hidden><div class="sheet small"><h2>The simulator could not start</h2><p id="failmsg"></p></div></section>
 <script type="module" src="./js/main.js"></script>
 </body></html>
