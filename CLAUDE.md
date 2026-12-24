@@ -34,6 +34,14 @@ seaplane work under Heliosphere's epics (DUS-2 to DUS-6).
 
 Labels are Feature, Improvement and Bug. Epic is only for the five above.
 
+## This repository is public
+
+Anyone can read every file, commit message and author line, including old
+versions. Before each commit, check the staged changes for personal details:
+names, email addresses, account or chat links, paths from someone's computer,
+keys, tokens and `.env` files. Leave them out of commit messages too, session
+links included.
+
 ## Commit messages
 
 Commit straight to `main` (no branches or pull requests). When a change
