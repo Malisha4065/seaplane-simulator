@@ -1,7 +1,7 @@
 // Registry of places to fly. Each entry points at a self-contained data folder with the same file set.
 const D = Math.PI / 180;
 export const LOCATIONS = [{
-  id: 'howe-sound', name: 'Vancouver & Howe Sound', region: 'British Columbia, Canada', path: './locations/howe-sound/', bytes: 33040726, buildings: 304435,
+  id: 'howe-sound', name: 'Vancouver & Howe Sound', region: 'British Columbia, Canada', path: './locations/howe-sound/', bytes: 33444025, buildings: 304435,
   starts: [
     { id: 'harbour', name: 'Vancouver Harbour', note: 'Downtown seaplane base', x: 10134, z: 22879, h: 75 * D },
     { id: 'english', name: 'English Bay', note: 'Open water, freighters at anchor', x: 4300, z: 22700, h: 285 * D },
