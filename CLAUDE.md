@@ -56,6 +56,14 @@ Pressing X now halts the ship immediately instead of coasting down.
 Fixes SEA-20
 ```
 
+Commit as the repository's owner, with the GitHub noreply address, never a
+personal one. Set this once in each clone, before the first commit:
+
+```bash
+git config user.name "Malisha4065"
+git config user.email "128911037+Malisha4065@users.noreply.github.com"
+```
+
 - `Fixes SEA-20` for work that completes the issue, `Part of SEA-20` for
   partial work. Several issues: `Fixes SEA-20, SEA-21`.
 - A change with no issue gets a plain subject and no keyword line.
